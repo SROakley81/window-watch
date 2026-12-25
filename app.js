@@ -46,11 +46,16 @@ const store = {
   // Snapshots live in memory too, so alerts still go out if the phone's storage fails.
   async load() { if (this.db) this.mem = (await this.tx('readonly', s => s.getAll()).catch(() => [])).sort((a, b) => b.id - a.id); },
   async put(ev) {
+    if (ev.gone) return;                 // deleted while its alert was being sent
     if (!this.mem.includes(ev)) this.mem.unshift(ev);
     const old = this.mem.splice(200);
     if (this.db) await this.tx('readwrite', s => { s.put(ev); old.forEach(o => s.delete(o.id)); }).catch(() => {});
   },
-  async clear() { this.mem = []; if (this.db) await this.tx('readwrite', s => s.clear()).catch(() => {}); },
+  async remove(ev) {
+    ev.gone = true; this.mem = this.mem.filter(e => e !== ev);
+    if (this.db) await this.tx('readwrite', s => s.delete(ev.id));
+  },
+  async clear() { this.mem.forEach(e => { e.gone = true; }); this.mem = []; if (this.db) await this.tx('readwrite', s => s.clear()).catch(() => {}); },
 };
 
 // ---------- camera ----------
@@ -294,11 +299,26 @@ function showEvents() {
     const url = URL.createObjectURL(ev.blob); urls.push(url); img.src = url; img.alt = '';
     small.textContent = when(ev.id) + ({ waiting: tg ? ' · sending' : ' · alerts not set up', sent: ' · sent to your phone', failed: ' · could not send' }[ev.send] || '');
     div.append(ev.note, small); b.append(img, div); li.append(b);
-    b.onclick = () => { $('photo').querySelector('img').src = url; $('photo').querySelector('p').textContent = `${ev.note}, ${when(ev.id)}`; $('photo').hidden = false; };
+    b.onclick = () => openPhoto(ev, url);
     return li;
   }));
 }
-$('photo').onclick = () => { $('photo').hidden = true; };
+
+let opened = null, sure = false;
+function askDelete(on) { sure = on; $('photoDelete').textContent = on ? 'Tap again to delete' : 'Delete'; }
+function openPhoto(ev, url) {
+  opened = ev; askDelete(false);
+  $('photo').querySelector('img').src = url; $('photo').querySelector('p').textContent = `${ev.note}, ${when(ev.id)}`; $('photo').hidden = false;
+}
+function closePhoto() { $('photo').hidden = true; opened = null; }
+$('photo').onclick = e => { if (e.target.tagName !== 'BUTTON') closePhoto(); };
+$('photoClose').onclick = closePhoto;
+$('photoDelete').onclick = async () => {
+  if (!sure) return askDelete(true);
+  const ev = opened; closePhoto();
+  try { await store.remove(ev); } catch (e) { problem('That snapshot could not be deleted from the phone\'s storage. It may come back after a restart.'); }
+  showEvents();
+};
 
 // ---------- alerts ----------
 let delivering = false;
@@ -307,6 +327,7 @@ async function deliver() {
   delivering = true;
   try {
     for (const ev of store.mem.filter(e => e.send === 'waiting').reverse()) {
+      if (ev.gone) continue;
       const sure = ev.score ? ` · ${Math.round(ev.score * 100)}% sure` : '';
       try { await tg.photo(ev.blob, `${ev.icon} ${ev.note}\n${when(ev.id)}${sure}`, ev.person && running ? liveUrl() : ''); ev.send = 'sent'; problem(''); }
       catch (e) {

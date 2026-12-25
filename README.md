@@ -20,6 +20,8 @@ When a person is detected, the alert has a **Watch live** button that opens the 
 
 Send the bot `/photo` for a picture now, `/live` for the live link, `/status`, `/stop` or `/watch`.
 
+To delete one snapshot, tap it in the list on the camera phone, then tap **Delete** twice. The copy in Telegram is separate, so delete that in Telegram.
+
 ## Where things go
 
 - Identification happens on the camera phone. The page's code contains no passwords.
