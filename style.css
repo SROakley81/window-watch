@@ -1,0 +1,58 @@
+:root{--bg:#10161a;--panel:#1a2329;--line:#33414a;--text:#eef3f5;--soft:#a9b8c0;--go:#ffc94d;--ink:#1c1500;--bad:#ff8f7d}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,system-ui,sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 8px}p{margin:0 0 12px}
+button,select,input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px}
+button{font-weight:600}button.primary{background:var(--go);color:var(--ink);border-color:var(--go)}
+button:disabled{opacity:.45}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #7cc4ff;outline-offset:2px}
+input,select{width:100%;margin-bottom:12px}
+label{display:block;margin-bottom:6px}
+#stage{position:relative;background:#000;min-height:180px;line-height:0}
+#stage video{width:100%;max-height:72vh;object-fit:contain;display:block;margin:auto}
+#overlay,#zones{position:absolute;left:0;top:0}
+#overlay{pointer-events:none}
+#zones{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(8,1fr)}
+#zones button{min-height:0;padding:0;border-radius:0;background:transparent;border:1px solid rgba(255,255,255,.35)}
+#zones button[aria-pressed=true]{background:rgba(255,80,60,.55)}
+#state,#viewers{position:absolute;left:10px;top:10px;margin:0;padding:5px 11px;border-radius:99px;background:rgba(0,0,0,.72);font-size:14px;line-height:1.3;font-weight:600}
+#viewers{left:auto;right:10px}
+#state.on{color:var(--go)}
+#problem{margin:12px;padding:10px 12px;border:1px solid var(--bad);border-radius:10px;color:var(--bad)}
+#controls{display:flex;flex-wrap:wrap;gap:8px;padding:12px}
+#controls button{flex:1 1 auto}#controls #arm{flex-basis:100%}
+#zoneBar{padding:12px}
+#log{padding:4px 12px 24px}
+#empty{color:var(--soft)}
+#events{list-style:none;margin:0;padding:0}
+#events li{border-top:1px solid var(--line)}
+#events button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:0;padding:10px 0}
+#events img{width:96px;height:64px;object-fit:cover;border-radius:6px;background:#000;flex:none}
+#events small{display:block;color:var(--soft);font-weight:400;font-size:14px}
+#settings{max-width:560px;margin:auto;padding:12px 12px 80px}
+#settings header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#settings section{border-top:1px solid var(--line);padding:18px 0}
+.hint{color:var(--soft);font-size:15px}
+#wants label{display:flex;align-items:center;gap:10px;min-height:44px;margin:0}
+#wants input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--go)}
+.qr{background:#fff;padding:10px;width:220px;border-radius:10px;margin-bottom:12px;line-height:0}
+.qr svg{width:200px;height:200px}
+#viewer{position:fixed;top:0;right:0;bottom:0;left:0;background:#000}
+#remote{width:100%;height:100%;object-fit:contain}
+#vstate{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));text-align:center;padding:0 20px;text-shadow:0 1px 4px #000}
+#blackout,#photo{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#blackout p{color:#3a3a3a;font-size:14px}
+#photo img{max-width:100%;max-height:85vh}#photo p{margin:12px}
+@media (orientation:landscape) and (min-width:560px){
+  #camera{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(200px,1fr)}
+  #stage{grid-row:1/span 5}
+  #stage video{max-height:100vh}
+}
+/* While settings are open the camera keeps running in a small corner preview. */
+#camera.behind{display:block;position:fixed;right:10px;bottom:10px;width:84px;z-index:5}
+#camera.behind #stage{min-height:0;border-radius:8px;overflow:hidden}
+#camera.behind #state,#camera.behind #viewers,#camera.behind #problem{display:none}
+#settings button{margin:0 6px 8px 0}#settings header button{margin:0}

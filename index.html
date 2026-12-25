@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Window Watch">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Window Watch</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="camera" hidden>
+  <div id="stage">
+    <video id="video" playsinline muted autoplay></video>
+    <canvas id="overlay"></canvas>
+    <div id="zones" hidden></div>
+    <p id="state" role="status">Off</p>
+    <p id="viewers" hidden></p>
+  </div>
+  <p id="problem" role="alert" hidden></p>
+  <nav id="controls">
+    <button id="arm" class="primary">Start watching</button>
+    <button id="dark" disabled>Dark screen</button>
+    <button id="openSettings">Settings</button>
+  </nav>
+  <div id="zoneBar" hidden>
+    <p>Tap the squares to ignore, such as a road or a tree.</p>
+    <button id="zoneClear">Clear all</button>
+    <button id="zoneDone" class="primary">Done</button>
+  </div>
+  <section id="log">
+    <h2>What it saw</h2>
+    <p id="empty">Nothing yet. Snapshots will show up here.</p>
+    <ol id="events"></ol>
+  </section>
+</main>
+
+<main id="settings" hidden>
+  <header><h1>Settings</h1><button id="closeSettings" class="primary">Done</button></header>
+
+  <section>
+    <h2>Alerts on your phone</h2>
+    <div id="tgOff">
+      <p>Alerts come through Telegram, which is free. On your everyday phone, install Telegram, message
+         <b>@BotFather</b>, send <b>/newbot</b>, and follow its two questions. It replies with a token. Paste the token here.</p>
+      <label for="token">Bot token</label>
+      <input id="token" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="123456789:ABC...">
+      <button id="tgConnect" class="primary">Connect</button>
+    </div>
+    <div id="tgPair" hidden>
+      <p>Scan this with your everyday phone, then tap <b>Start</b> in Telegram.</p>
+      <div class="qr" id="tgQr"></div>
+      <button id="tgCancel">Cancel</button>
+    </div>
+    <div id="tgOn" hidden>
+      <p id="tgWho"></p>
+      <button id="tgTest">Send a test alert</button>
+      <button id="tgForget">Disconnect</button>
+    </div>
+    <p id="tgMsg" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Alert me about</h2>
+    <div id="wants"></div>
+    <p class="hint">Anything you leave off is still saved in the list on this phone.</p>
+    <label for="quiet">After an alert, wait before sending another of the same kind</label>
+    <select id="quiet">
+      <option value="1">1 minute</option><option value="2">2 minutes</option>
+      <option value="5">5 minutes</option><option value="15">15 minutes</option>
+    </select>
+  </section>
+
+  <section>
+    <h2>Motion</h2>
+    <label for="sens">Sensitivity</label>
+    <select id="sens">
+      <option value="low">Low: only big or close things</option>
+      <option value="normal">Normal</option>
+      <option value="high">High: small or distant things</option>
+    </select>
+    <button id="editZones">Choose areas to ignore</button>
+  </section>
+
+  <section>
+    <h2>Live view</h2>
+    <p>Scan this with your everyday phone to watch live. Anyone with this link can watch, so keep it to yourself.</p>
+    <div class="qr" id="liveQr"></div>
+    <button id="liveSend">Send the link to my Telegram</button>
+    <button id="liveReset">Make a new link</button>
+    <p id="liveMsg" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Saved snapshots</h2>
+    <p>The newest 200 are kept on this phone.</p>
+    <button id="wipe">Delete all snapshots</button>
+  </section>
+</main>
+
+<main id="viewer" hidden>
+  <video id="remote" playsinline muted autoplay></video>
+  <p id="vstate" role="status">Connecting to your camera…</p>
+</main>
+
+<div id="blackout" hidden><p>Watching. Tap to wake.</p></div>
+<div id="photo" hidden><img alt=""><p></p></div>
+
+<script src="vendor/qrcode.js"></script>
+<script src="vendor/peerjs.min.js"></script>
+<script src="motion.js"></script>
+<script src="telegram.js"></script>
+<script src="live.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
