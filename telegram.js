@@ -4,14 +4,16 @@ class Telegram {
   constructor(token, chat) { this.token = token; this.chat = chat; this.offset = 0; this.stopped = false; }
 
   async call(method, fields, ms = 30000) {
-    const body = new FormData();
-    for (const [k, v] of Object.entries(fields || {})) {
+    const body = new FormData(), all = Object.entries(fields || {});
+    for (const [k, v] of all) {
       if (v instanceof Blob) body.append(k, v, 'snapshot.jpg'); else body.append(k, String(v));
     }
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), ms);
     try {
-      const r = await fetch(`https://api.telegram.org/bot${this.token}/${method}`, { method: 'POST', body, signal: stop.signal });
-      const j = await r.json();
+      const r = await fetch(`https://api.telegram.org/bot${this.token}/${method}`, 
+        // Telegram answers an empty form with a blank error 400, so a call without fields is a plain GET.
+        all.length ? { method: 'POST', body, signal: stop.signal } : { signal: stop.signal });
+      const j = await r.json().catch(() => ({ ok: false, error_code: r.status, description: `Telegram answered with error ${r.status}` }));
       if (!j.ok) {
         const e = new Error(j.description || 'Telegram refused the request');
         e.code = j.error_code; e.wait = j.parameters && j.parameters.retry_after;

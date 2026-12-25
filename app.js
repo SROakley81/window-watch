@@ -368,7 +368,7 @@ $('tgConnect').onclick = async () => {
       $('token').value = ''; msg.textContent = 'Connected.'; connectTelegram();
       tg.text('Connected. Window Watch will send alerts here.').catch(() => {}); deliver();
     });
-  } catch (e) { msg.textContent = e.code === 401 || e.code === 404 ? 'Telegram does not recognize that token.' : 'Could not reach Telegram. Check the wifi and try again.'; }
+  } catch (e) { msg.textContent = e.code === 401 || e.code === 404 ? 'Telegram does not recognize that token.' : e.code ? `Telegram answered, but with a problem: ${e.message}` : 'Could not reach Telegram. Check the wifi and try again.'; }
   $('tgConnect').disabled = false;
 };
 $('tgCancel').onclick = () => { if (pairing) pairing.stop(); pairing = null; $('tgMsg').textContent = ''; connectTelegram(); };
