@@ -16,6 +16,8 @@ Put the lens right against the glass to avoid reflections, and keep the phone ou
 
 ## From your everyday phone
 
+When a person is detected, the alert has a **Watch live** button that opens the live view.
+
 Send the bot `/photo` for a picture now, `/live` for the live link, `/status`, `/stop` or `/watch`.
 
 ## Where things go

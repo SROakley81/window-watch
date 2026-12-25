@@ -23,7 +23,16 @@ class Telegram {
     } finally { clearTimeout(timer); }
   }
 
-  photo(blob, caption) { return this.call('sendPhoto', { chat_id: this.chat, photo: blob, caption }, 60000); }
+  // With a live link, the photo carries a "Watch live" button. If Telegram refuses the button, the photo still goes.
+  async photo(blob, caption, live) {
+    const fields = { chat_id: this.chat, photo: blob, caption };
+    if (live) {
+      const reply_markup = JSON.stringify({ inline_keyboard: [[{ text: '🔴 Watch live', url: live }]] });
+      try { return await this.call('sendPhoto', { ...fields, reply_markup }, 60000); }
+      catch (e) { if (e.code !== 400) throw e; }
+    }
+    return this.call('sendPhoto', fields, 60000);
+  }
   text(text, silent) { return this.call('sendMessage', { chat_id: this.chat, text, disable_notification: !!silent, disable_web_page_preview: true }); }
 
   // Hands every new message to onMessage until stop() is called.

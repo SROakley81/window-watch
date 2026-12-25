@@ -210,7 +210,7 @@ async function investigate(m, mine) {
   if (tally[kinds[0]]) picture = tally[kinds[0]].picture;
   await store.put({
     id: now, note, icon: KINDS[kinds[0]].icon, score: tally[kinds[0]] ? tally[kinds[0]].score : 0,
-    blob: await caption(picture, note, now), send: alert ? 'waiting' : 'no',
+    blob: await caption(picture, note, now), send: alert ? 'waiting' : 'no', person: kinds.includes('person'),
   });
   showEvents(); deliver();
 }
@@ -308,7 +308,7 @@ async function deliver() {
   try {
     for (const ev of store.mem.filter(e => e.send === 'waiting').reverse()) {
       const sure = ev.score ? ` · ${Math.round(ev.score * 100)}% sure` : '';
-      try { await tg.photo(ev.blob, `${ev.icon} ${ev.note}\n${when(ev.id)}${sure}`); ev.send = 'sent'; problem(''); }
+      try { await tg.photo(ev.blob, `${ev.icon} ${ev.note}\n${when(ev.id)}${sure}`, ev.person && running ? liveUrl() : ''); ev.send = 'sent'; problem(''); }
       catch (e) {
         if (e.code === 400) ev.send = 'failed';
         else { problem(e.code === 401 || e.code === 403 ? 'Telegram turned the alert away. Reconnect it in Settings.' : 'No connection to Telegram. The alert will go out when it is back.'); break; }
